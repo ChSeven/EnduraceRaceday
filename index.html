@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three Start Lines</title>
+<style>
+  :root{--bg:#f7f6f2;--card:#fff;--ink:#1d2320;--muted:#66706a;--line:#dedbd2;--accent:#c2491d;--alt:#2f7a6b}
+  @media (prefers-color-scheme:dark){:root{--bg:#131715;--card:#1b211e;--ink:#e9ece9;--muted:#9aa59e;--line:#313934;--accent:#f0784a;--alt:#5cc0ab}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Georgia,serif}
+  main{max-width:760px;margin:auto;padding:32px 16px 80px}
+  h1,h2,h3,nav,.stats,table,svg,.small{font-family:system-ui,sans-serif}
+  h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;margin:.2em 0}
+  h2{margin-top:2.4em;border-top:3px solid var(--accent);padding-top:.5em}
+  a{color:var(--accent)}
+  .small{color:var(--muted);font-size:.85rem}
+  nav{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;margin:24px 0}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .stat b{display:block;font-size:1.6rem}
+  svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}
+  td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+  .photos{columns:2 220px;column-gap:10px;margin-top:20px}
+  video{width:100%;border-radius:10px;margin-top:20px;display:block}
+  figure{margin:0 0 10px;break-inside:avoid}
+  img{width:100%;border-radius:10px;display:block;background:var(--line)}
+</style>
+</head>
+<body>
+<main>
+  <div class="small">Chanakya · Running in Bengaluru</div>
+  <h1>Three Start Lines</h1>
+  <p class="small">October to December 2026</p>
+  <p>A hilly 10K, a 10K through the night, and my first backyard ultra.</p>
+  <nav id="nav"></nav>
+  <div id="races"></div>
+  <h2 id="next">What next?</h2>
+  <p>[Add your next goal here.]</p>
+  <p class="small">Data from my Strava activities. Kilometre splits are estimated from sampled GPS data and include stops.</p>
+</main>
+
+<script>
+// ===== EDIT THIS BLOCK ===================================================
+// story: one string per paragraph. photos: [["photos/file.jpg","Caption"]]
+const RACES = [
+ { id:"namma", nav:"Namma Run", title:"Network18 Namma Run 10K", meta:"11 October 2026 · NICE Road, Bengaluru",
+   quote:"Scenic Rolling Hill Run at Nice Road 🛣️⛰️",
+   story:["[How did the hills feel? Write a few lines here.]"],
+   stats:[["10.03 km","Distance"],["1:06:18","Moving time"],["1:12:24","Elapsed time"],["1:12:07","Best 10K"],["114 m","Elevation gain"],["146 spm","Cadence"]],
+   unit:"Km", splits:["5:55","8:41","7:58","6:14","7:05","7:21","7:30","7:45","6:46","6:56"], photos:[["photos/NammaRun1.jpeg","Medals on at the finish"], ["photos/NammaRun2.jpeg","Under the giant finisher medals"], ["photos/NammaRun3.jpeg","Bib 10084, finisher"]], video:"photos/NammaRunFireWorks.mp4", poster:"photos/fireworks-poster.jpg" },
+ { id:"midnight", nav:"Midnight Marathon", title:"Bharat Midnight Marathon 10K", meta:"5 December 2026 · KTPO, Whitefield, Bengaluru",
+   quote:"New PR set and 4peat also achieved 😊🏅🙏",
+   story:["[What was running at night like? Write a few lines here.]"],
+   stats:[["10.47 km","Distance"],["1:10:21","Moving time"],["1:10:35","Elapsed time"],["1:07:09","Best 10K"],["33 m","Elevation gain"],["153 spm","Cadence"]],
+   unit:"Km", splits:["5:58","6:42","6:22","6:46","6:44","6:51","7:04","6:58","6:58","6:51"], photos:[["photos/BMM2.jpeg","In the crowd"], ["photos/BMM1.jpeg","Bib 12172 at the finisher wall"], ["photos/BMM3.jpeg","Done for the night"]] },
+ { id:"backyard", nav:"Backyard Ultra", title:"BigFoot Backyard Ultra", meta:"12 December 2026 · 6.706 km loop, one start every hour",
+   quote:"Great BYU debut and ending this year on a high note :)",
+   story:["[Why this format? What went through your head between loops?]"],
+   stats:[["4","Yards"],["26.8 km","4 × 6.706 km"],["3:27:21","Time on course"],["51:50","Average yard"]],
+   unit:"Yard", splits:["45:12","49:22","54:34","58:13"], photos:[["photos/p9.jpeg","Waiting for the start"], ["photos/p1.jpeg","Fellow runners at the venue"], ["photos/p2.jpeg","Heading out on a loop"], ["photos/p8.jpeg","Off with the pack"], ["photos/p4.jpeg","Bib 409 on the trail"], ["photos/p5.jpeg","Fuel in hand"], ["photos/p6.jpeg","Through the trees"], ["photos/p7.jpeg","Still smiling"]] }
+];
+// =========================================================================
+
+const $ = id => document.getElementById(id);
+const secs = t => t.split(":").reduce((a,n) => a*60 + Number(n), 0);
+$("nav").innerHTML = RACES.map(r => `<a href="#${r.id}">${r.nav}</a>`).join("") + '<a href="#next">What next?</a>';
+$("races").innerHTML = RACES.map(r => {
+  const v = r.splits.map(secs), max = Math.max(...v), min = Math.min(...v), w = 660 / v.length;
+  const bars = v.map((s,i) => {
+    const h = s / max * 220, x = 20 + i*w;
+    return `<rect x="${x+3}" y="${262-h}" width="${w-6}" height="${h}" rx="3" fill="var(${s===min?'--accent':'--alt'})"/>
+      <text x="${x+w/2}" y="${254-h}" text-anchor="middle" font-size="14" fill="var(--ink)">${r.splits[i]}</text>
+      <text x="${x+w/2}" y="284" text-anchor="middle" font-size="14" fill="var(--muted)">${i+1}</text>`;
+  }).join("");
+  return `<h2 id="${r.id}">${r.title}</h2><p class="small">${r.meta}</p>
+    <p><em>“${r.quote}”</em></p>${r.story.map(p => `<p>${p}</p>`).join("")}
+    <div class="stats">${r.stats.map(([a,b]) => `<div class="stat"><b>${a}</b><span class="small">${b}</span></div>`).join("")}</div>
+    <h3>Time per ${r.unit.toLowerCase()}</h3>
+    <svg viewBox="0 0 700 300" role="img" aria-label="${r.unit} times: ${r.splits.join(', ')}">${bars}</svg>
+    ${r.photos.length ? `<div class="photos">${r.photos.map(([src,c]) => `<figure><a href="${src}"><img src="${src}" alt="${c}" loading="lazy"></a><figcaption class="small">${c}</figcaption></figure>`).join("")}</div>` : ""}
+    ${r.video ? `<video src="${r.video}" poster="${r.poster}" controls muted playsinline preload="none"></video>` : ""}`;
+}).join("");
+</script>
+</body>
+</html>
