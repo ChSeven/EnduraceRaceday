@@ -5,84 +5,141 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Three Start Lines</title>
 <style>
-  :root{--bg:#f7f6f2;--card:#fff;--ink:#1d2320;--muted:#66706a;--line:#dedbd2;--accent:#c2491d;--alt:#2f7a6b}
-  @media (prefers-color-scheme:dark){:root{--bg:#131715;--card:#1b211e;--ink:#e9ece9;--muted:#9aa59e;--line:#313934;--accent:#f0784a;--alt:#5cc0ab}}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Georgia,serif}
-  main{max-width:760px;margin:auto;padding:32px 16px 80px}
-  h1,h2,h3,nav,.stats,table,svg,.small{font-family:system-ui,sans-serif}
-  h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;margin:.2em 0}
-  h2{margin-top:2.4em;border-top:3px solid var(--accent);padding-top:.5em}
-  a{color:var(--accent)}
-  .small{color:var(--muted);font-size:.85rem}
-  nav{display:flex;flex-wrap:wrap;gap:14px;font-size:.9rem;margin:24px 0}
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-  .stat b{display:block;font-size:1.6rem}
-  svg{width:100%;height:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
-  .scroll{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.9rem}
-  td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
-  .photos{columns:2 220px;column-gap:10px;margin-top:20px}
-  video{width:100%;border-radius:10px;margin-top:20px;display:block}
-  figure{margin:0 0 10px;break-inside:avoid}
-  img{width:100%;border-radius:10px;display:block;background:var(--line)}
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@property --bg{syntax:"<color>";inherits:true;initial-value:#cfe3ea}
+@property --ink{syntax:"<color>";inherits:true;initial-value:#10222b}
+:root{--go:#ff6a1f;--pad:clamp(16px,5vw,72px);transition:--bg .9s ease,--ink .9s ease}
+:root[data-sky=dawn]{--bg:#cfe3ea;--ink:#10222b}
+:root[data-sky=night]{--bg:#131a3d;--ink:#eef0ff}
+:root[data-sky=trail]{--bg:#1e3b2c;--ink:#f1f5e6}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:clamp(1rem,.95rem + .25vw,1.2rem)/1.6 Archivo,system-ui,sans-serif}
+h1,h2{font-weight:850;line-height:.92;letter-spacing:-.015em}
+h1{font-size:clamp(3rem,min(10vw,15svh),9rem);font-stretch:118%;animation:stretch 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes stretch{from{font-stretch:62%;font-weight:300}}
+h2{font-size:clamp(2.4rem,8vw,6.5rem);max-width:12ch}
+.hero{height:100svh;min-height:600px;padding:var(--pad);display:flex;flex-direction:column;gap:24px}
+.hero p{max-width:40ch}
+.doors{flex:1;display:flex;gap:10px;min-height:0}
+.doors a{flex:1;position:relative;overflow:hidden;border-radius:999px 999px 18px 18px;color:#fff;text-decoration:none;transition:flex .6s cubic-bezier(.2,.8,.2,1),border-radius .6s}
+.doors a:hover,.doors a:focus-visible{flex:2.6;border-radius:40px 40px 18px 18px}
+.doors img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.doors span{position:absolute;inset:auto 0 0;padding:60px 8px 18px;text-align:center;font-weight:750;font-stretch:80%;line-height:1.1;background:linear-gradient(transparent,#000c)}
+section{padding:clamp(72px,12vh,160px) var(--pad);min-height:100svh}
+.meta{margin:14px 0 28px;opacity:.75}
+blockquote{font-size:clamp(1.3rem,3vw,2.4rem);font-weight:300;line-height:1.3;max-width:28ch}
+.story{max-width:62ch;margin-top:20px}
+dl{display:flex;flex-wrap:wrap;gap:24px clamp(24px,5vw,72px);margin:48px 0}
+dl div{display:flex;flex-direction:column-reverse}
+dd{font-size:clamp(2.2rem,5vw,4.2rem);font-weight:800;font-stretch:75%;line-height:1;font-variant-numeric:tabular-nums}
+dt{opacity:.75;font-size:.9rem}
+.chart{display:flex;align-items:flex-end;gap:clamp(3px,1vw,12px);height:clamp(220px,38vh,380px)}
+.chart button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.chart i{width:100%;max-width:84px;height:0;border-radius:999px;background:color-mix(in srgb,var(--ink) 30%,transparent);transition:height 1s cubic-bezier(.2,.9,.2,1),background .3s;transition-delay:calc(var(--n)*60ms),0s}
+.in .chart i{height:var(--h)}
+.chart .on i{background:var(--go)}
+.chart small{font-size:.8rem;opacity:.75}
+.readout{margin-top:16px;min-height:1.6em;font-weight:600}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:56px calc(var(--pad)*-1) 0;padding:0 var(--pad) 18px;scroll-padding:0 var(--pad);scrollbar-width:thin}
+.strip>*{flex:none;height:clamp(280px,58vh,520px);scroll-snap-align:start;border-radius:24px;overflow:hidden}
+.strip button{border:0;padding:0;cursor:zoom-in;background:none}
+.strip img,.strip video{height:100%;width:auto;display:block;max-width:85vw;object-fit:cover}
+nav{position:fixed;z-index:5;left:50%;bottom:max(12px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;gap:4px;padding:6px;border-radius:99px;background:#0d1117d9;backdrop-filter:blur(10px);white-space:nowrap;transition:opacity .3s}
+nav a{color:#fff;text-decoration:none;font-size:.9rem;padding:8px 14px;border-radius:99px}
+nav a[aria-current]{background:var(--go);color:#1a0900;font-weight:700}
+nav.off{opacity:0;pointer-events:none}
+footer{padding:40px var(--pad) 110px;font-size:.85rem;opacity:.75}
+dialog{border:0;padding:0;background:transparent;margin:auto;max-width:96vw;max-height:96vh;color:#fff;text-align:center}
+dialog::backdrop{background:#000e}
+dialog img{max-width:96vw;max-height:80vh;border-radius:16px;display:block;margin:auto}
+dialog button{font:inherit;color:#fff;background:#ffffff26;border:0;border-radius:99px;padding:10px 20px;margin:10px 4px;cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}
+@media (max-width:600px){nav a{padding:8px 10px;font-size:.8rem}.doors{gap:6px}.doors span{font-size:.85rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<main>
-  <div class="small">Chanakya · Running in Bengaluru</div>
-  <h1>Three Start Lines</h1>
-  <p class="small">October to December 2026</p>
-  <p>A hilly 10K, a 10K through the night, and my first backyard ultra.</p>
-  <nav id="nav"></nav>
-  <div id="races"></div>
-  <h2 id="next">What next?</h2>
-  <p>[Add your next goal here.]</p>
-  <p class="small">Data from my Strava activities. Kilometre splits are estimated from sampled GPS data and include stops.</p>
-</main>
+<header class="hero" data-sky="dawn">
+  <h1>Three start lines</h1>
+  <p>Chanakya's running, October to December 2026: a hilly 10K, a 10K through the night, and a first backyard ultra.</p>
+  <div class="doors" id="doors"></div>
+</header>
+<main id="races"></main>
+<footer>Data from my Strava activities. Kilometre splits are estimated from sampled GPS data and include stops.</footer>
+<nav id="nav" class="off" aria-label="Races"></nav>
+<dialog id="box" aria-label="Photo viewer"><img alt=""><p></p><button data-s="-1">Previous</button><button data-s="0">Close</button><button data-s="1">Next</button></dialog>
 
 <script>
 // ===== EDIT THIS BLOCK ===================================================
-// story: one string per paragraph. photos: [["photos/file.jpg","Caption"]]
+// story: add paragraphs as strings, e.g. ["The hills were hard."]
 const RACES = [
- { id:"namma", nav:"Namma Run", title:"Network18 Namma Run 10K", meta:"11 October 2026 · NICE Road, Bengaluru",
-   quote:"Scenic Rolling Hill Run at Nice Road 🛣️⛰️",
-   story:["[How did the hills feel? Write a few lines here.]"],
+ { id:"namma", sky:"dawn", nav:"Namma Run", cover:"NammaRun3.jpeg", title:"Network18 Namma Run 10K", meta:"11 October 2026, NICE Road, Bengaluru",
+   quote:"Scenic Rolling Hill Run at Nice Road 🛣️⛰️", story:[],
    stats:[["10.03 km","Distance"],["1:06:18","Moving time"],["1:12:24","Elapsed time"],["1:12:07","Best 10K"],["114 m","Elevation gain"],["146 spm","Cadence"]],
-   unit:"Km", splits:["5:55","8:41","7:58","6:14","7:05","7:21","7:30","7:45","6:46","6:56"], photos:[["photos/NammaRun1.jpeg","Medals on at the finish"], ["photos/NammaRun2.jpeg","Under the giant finisher medals"], ["photos/NammaRun3.jpeg","Bib 10084, finisher"]], video:"photos/NammaRunFireWorks.mp4", poster:"photos/fireworks-poster.jpg" },
- { id:"midnight", nav:"Midnight Marathon", title:"Bharat Midnight Marathon 10K", meta:"5 December 2026 · KTPO, Whitefield, Bengaluru",
-   quote:"New PR set and 4peat also achieved 😊🏅🙏",
-   story:["[What was running at night like? Write a few lines here.]"],
+   unit:"Km", splits:["5:55","8:41","7:58","6:14","7:05","7:21","7:30","7:45","6:46","6:56"],
+   photos:[["NammaRun1.jpeg","Medals on at the finish"],["NammaRun2.jpeg","Under the giant finisher medals"],["NammaRun3.jpeg","Bib 10084, finisher"]],
+   video:"NammaRunFireWorks.mp4" },
+ { id:"midnight", sky:"night", nav:"Midnight", cover:"BMM1.jpeg", title:"Bharat Midnight Marathon 10K", meta:"5 December 2026, KTPO, Whitefield",
+   quote:"New PR set and 4peat also achieved 😊🏅🙏", story:[],
    stats:[["10.47 km","Distance"],["1:10:21","Moving time"],["1:10:35","Elapsed time"],["1:07:09","Best 10K"],["33 m","Elevation gain"],["153 spm","Cadence"]],
-   unit:"Km", splits:["5:58","6:42","6:22","6:46","6:44","6:51","7:04","6:58","6:58","6:51"], photos:[["photos/BMM2.jpeg","In the crowd"], ["photos/BMM1.jpeg","Bib 12172 at the finisher wall"], ["photos/BMM3.jpeg","Done for the night"]] },
- { id:"backyard", nav:"Backyard Ultra", title:"BigFoot Backyard Ultra", meta:"12 December 2026 · 6.706 km loop, one start every hour",
-   quote:"Great BYU debut and ending this year on a high note :)",
-   story:["[Why this format? What went through your head between loops?]"],
-   stats:[["4","Yards"],["26.8 km","4 × 6.706 km"],["3:27:21","Time on course"],["51:50","Average yard"]],
-   unit:"Yard", splits:["45:12","49:22","54:34","58:13"], photos:[["photos/p9.jpeg","Waiting for the start"], ["photos/p1.jpeg","Fellow runners at the venue"], ["photos/p2.jpeg","Heading out on a loop"], ["photos/p8.jpeg","Off with the pack"], ["photos/p4.jpeg","Bib 409 on the trail"], ["photos/p5.jpeg","Fuel in hand"], ["photos/p6.jpeg","Through the trees"], ["photos/p7.jpeg","Still smiling"]] }
+   unit:"Km", splits:["5:58","6:42","6:22","6:46","6:44","6:51","7:04","6:58","6:58","6:51"],
+   photos:[["BMM2.jpeg","In the crowd"],["BMM1.jpeg","Bib 12172 at the finisher wall"],["BMM3.jpeg","Done for the night"]] },
+ { id:"backyard", sky:"trail", nav:"Backyard", cover:"p5.jpeg", title:"BigFoot Backyard Ultra", meta:"12 December 2026, a 6.706 km loop with a start every hour",
+   quote:"Great BYU debut and ending this year on a high note :)", story:[],
+   stats:[["4","Yards"],["26.8 km","Distance"],["3:27:21","Time on course"],["51:50","Average yard"]],
+   unit:"Yard", splits:["45:12","49:22","54:34","58:13"],
+   photos:[["p9.jpeg","Waiting for the start"],["p1.jpeg","Fellow runners at the venue"],["p2.jpeg","Heading out on a loop"],["p8.jpeg","Off with the pack"],["p4.jpeg","Bib 409 on the trail"],["p5.jpeg","Fuel in hand"],["p6.jpeg","Through the trees"],["p7.jpeg","Still smiling"]] }
 ];
 // =========================================================================
+const P = "photos/", $ = s => document.querySelector(s);
+const secs = t => t.split(":").reduce((a,n) => a*60 + +n, 0);
 
-const $ = id => document.getElementById(id);
-const secs = t => t.split(":").reduce((a,n) => a*60 + Number(n), 0);
-$("nav").innerHTML = RACES.map(r => `<a href="#${r.id}">${r.nav}</a>`).join("") + '<a href="#next">What next?</a>';
-$("races").innerHTML = RACES.map(r => {
-  const v = r.splits.map(secs), max = Math.max(...v), min = Math.min(...v), w = 660 / v.length;
-  const bars = v.map((s,i) => {
-    const h = s / max * 220, x = 20 + i*w;
-    return `<rect x="${x+3}" y="${262-h}" width="${w-6}" height="${h}" rx="3" fill="var(${s===min?'--accent':'--alt'})"/>
-      <text x="${x+w/2}" y="${254-h}" text-anchor="middle" font-size="14" fill="var(--ink)">${r.splits[i]}</text>
-      <text x="${x+w/2}" y="284" text-anchor="middle" font-size="14" fill="var(--muted)">${i+1}</text>`;
-  }).join("");
-  return `<h2 id="${r.id}">${r.title}</h2><p class="small">${r.meta}</p>
-    <p><em>“${r.quote}”</em></p>${r.story.map(p => `<p>${p}</p>`).join("")}
-    <div class="stats">${r.stats.map(([a,b]) => `<div class="stat"><b>${a}</b><span class="small">${b}</span></div>`).join("")}</div>
-    <h3>Time per ${r.unit.toLowerCase()}</h3>
-    <svg viewBox="0 0 700 300" role="img" aria-label="${r.unit} times: ${r.splits.join(', ')}">${bars}</svg>
-    ${r.photos.length ? `<div class="photos">${r.photos.map(([src,c]) => `<figure><a href="${src}"><img src="${src}" alt="${c}" loading="lazy"></a><figcaption class="small">${c}</figcaption></figure>`).join("")}</div>` : ""}
-    ${r.video ? `<video src="${r.video}" poster="${r.poster}" controls muted playsinline preload="none"></video>` : ""}`;
+$("#doors").innerHTML = RACES.map(r => `<a href="#${r.id}"><img src="${P+r.cover}" alt=""><span>${r.nav}</span></a>`).join("");
+$("#nav").innerHTML = RACES.map(r => `<a href="#${r.id}">${r.nav}</a>`).join("");
+$("#races").innerHTML = RACES.map(r => {
+  const v = r.splits.map(secs), max = Math.max(...v), min = Math.min(...v);
+  const label = i => `${r.unit} ${i+1}: ${r.splits[i]}${v[i]===min ? ", fastest" : ""}`;
+  return `<section id="${r.id}" data-sky="${r.sky}">
+    <h2>${r.title}</h2><p class="meta">${r.meta}</p>
+    <blockquote>“${r.quote}”</blockquote>${r.story.map(p => `<p class="story">${p}</p>`).join("")}
+    <dl>${r.stats.map(([a,b]) => `<div><dt>${b}</dt><dd>${a}</dd></div>`).join("")}</dl>
+    <div class="chart">${v.map((s,i) => `<button class="${s===min?"on":""}" data-t="${label(i)}" aria-label="${label(i)}" style="--h:${s/max*85}%;--n:${i}"><i></i><small>${i+1}</small></button>`).join("")}</div>
+    <p class="readout" aria-live="polite">${label(v.indexOf(min))}</p>
+    <div class="strip">${r.photos.map(([f,c]) => `<button data-f="${P+f}" data-c="${c}" aria-label="Open photo: ${c}"><img src="${P+f}" alt="${c}" loading="lazy"></button>`).join("")}${r.video ? `<video src="${P+r.video}" poster="${P}fireworks-poster.jpg" controls muted playsinline preload="none"></video>` : ""}</div>
+  </section>`;
 }).join("");
+
+// tap or hover a bar to read its time
+for (const ev of ["click","pointerover","focusin"]) $("#races").addEventListener(ev, e => {
+  const b = e.target.closest(".chart button"); if (!b) return;
+  const s = b.closest("section");
+  s.querySelectorAll(".chart button").forEach(x => x.classList.toggle("on", x===b));
+  s.querySelector(".readout").textContent = b.dataset.t;
+});
+
+// the sky, menu and bars follow whichever race is on screen
+const watch = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const t = e.target;
+  document.documentElement.dataset.sky = t.dataset.sky;
+  t.classList.add("in");
+  $("#nav").classList.toggle("off", t.tagName === "HEADER");
+  document.querySelectorAll("#nav a").forEach(a => a.hash === "#"+t.id ? a.setAttribute("aria-current","true") : a.removeAttribute("aria-current"));
+}), {rootMargin:"-45% 0px -50% 0px"});
+document.querySelectorAll("header,section").forEach(s => watch.observe(s));
+
+// photo viewer
+const box = $("#box"); let set = [], at = 0;
+const show = i => { at = (i + set.length) % set.length; const d = set[at].dataset;
+  box.querySelector("img").src = d.f; box.querySelector("img").alt = box.querySelector("p").textContent = d.c; };
+$("#races").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  set = [...b.parentElement.querySelectorAll("[data-f]")]; show(set.indexOf(b)); box.showModal();
+});
+box.addEventListener("click", e => { const s = e.target.dataset.s;
+  if (s === "0" || e.target === box) box.close(); else if (s) show(at + +s); });
+box.addEventListener("keydown", e => { if (e.key==="ArrowRight") show(at+1); if (e.key==="ArrowLeft") show(at-1); });
 </script>
 </body>
 </html>
